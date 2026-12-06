@@ -207,6 +207,7 @@ export type SaveInitOrderInput = {
   bppUri: string;
   order: unknown;
   quote: unknown;
+  payments?: unknown;
   fulfillments: unknown;
 };
 
@@ -219,6 +220,7 @@ export type SaveConfirmOrderInput = {
   state: unknown;
   order: unknown;
   quote?: unknown;
+  payments?: unknown;
   fulfillments: unknown;
 };
 
@@ -230,6 +232,7 @@ export type SaveStatusUpdateInput = {
   orderId: string;
   state: unknown;
   order: unknown;
+  payments?: unknown;
   fulfillments: unknown;
 };
 
@@ -250,6 +253,7 @@ export type SaveCancelInput = {
   state: unknown;
   order: unknown;
   cancellation: unknown;
+  payments?: unknown;
   fulfillments: unknown;
 };
 

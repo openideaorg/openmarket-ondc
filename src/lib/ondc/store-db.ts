@@ -251,6 +251,7 @@ export async function saveInitOrder(input: SaveInitOrderInput): Promise<void> {
     stage: "init",
     messageId: input.messageId,
     order: input.order,
+    payments: input.payments,
     quote: input.quote,
     fulfillments: input.fulfillments,
   });
@@ -268,6 +269,7 @@ export async function saveConfirmOrder(
     messageId: input.messageId,
     state: input.state,
     order: input.order,
+    payments: input.payments,
     // on_confirm may carry a final quote; when absent, the merge() in
     // upsertOrder preserves the init quote.
     quote: input.quote,
@@ -287,6 +289,7 @@ export async function saveStatusUpdate(
     messageId: input.messageId,
     state: input.state,
     order: input.order,
+    payments: input.payments,
     fulfillments: input.fulfillments,
     appendStatusSnapshot: { state: input.state, messageId: input.messageId },
   });
@@ -319,6 +322,7 @@ export async function saveCancelUpdate(
     messageId: input.messageId,
     state: input.state,
     order: input.order,
+    payments: input.payments,
     cancellation: input.cancellation,
     fulfillments: input.fulfillments,
     appendStatusSnapshot: { state: input.state, messageId: input.messageId },

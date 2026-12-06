@@ -60,6 +60,7 @@ import {
 } from "@/lib/ondc/audit";
 import { peekMessageId, commitMessageId } from "@/lib/ondc/idempotency";
 import { saveConfirmOrder } from "@/lib/ondc/store";
+import { reportInvalidPayments } from "@/lib/ondc/payment";
 
 // auth.ts (node:crypto) + config are `import "server-only"`, so this callback
 // must run on the Node runtime, like the rest of the app's API routes.
@@ -91,6 +92,7 @@ type OnConfirmContext = {
 type OnConfirmOrder = {
   id?: unknown;
   state?: unknown;
+  payments?: unknown;
   fulfillments?: unknown;
 };
 
@@ -228,6 +230,11 @@ function extractAndValidate(
 // failure throws (OndcStoreError) and the handler downgrades it to a NACK rather
 // than silently dropping.
 async function persistOnConfirmOrder(data: ExtractedOnConfirm): Promise<void> {
+  reportInvalidPayments("on_confirm", data.order.payments, {
+    transactionId: data.transactionId,
+    messageId: data.messageId,
+    bppId: data.bppId,
+  });
   await saveConfirmOrder({
     transactionId: data.transactionId,
     messageId: data.messageId,
@@ -236,6 +243,7 @@ async function persistOnConfirmOrder(data: ExtractedOnConfirm): Promise<void> {
     orderId: data.orderId,
     state: data.order.state,
     order: data.order,
+    payments: data.order.payments,
     fulfillments: data.fulfillments,
   });
   // Structured, no-secrets log — keeps the flow observable end-to-end in dev.

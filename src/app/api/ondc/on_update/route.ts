@@ -67,6 +67,7 @@ import {
 } from "@/lib/ondc/audit";
 import { peekMessageId, commitMessageId } from "@/lib/ondc/idempotency";
 import { saveUpdateOrder } from "@/lib/ondc/store";
+import { reportInvalidPayments } from "@/lib/ondc/payment";
 import { sendBuyerEmail } from "@/lib/email/send";
 import { orderUpdatedEmail } from "@/lib/email/templates";
 import { buildRefundUpdate, type UpdateMessage } from "@/lib/ondc/update-builders";
@@ -233,6 +234,11 @@ function extractAndValidate(
 // throws (OndcStoreError) and the handler downgrades it to a NACK rather than
 // silently dropping.
 async function persistOnUpdate(data: ExtractedOnUpdate): Promise<void> {
+  reportInvalidPayments("on_update", data.payments, {
+    transactionId: data.transactionId,
+    messageId: data.messageId,
+    bppId: data.bppId,
+  });
   await saveUpdateOrder({
     transactionId: data.transactionId,
     messageId: data.messageId,
