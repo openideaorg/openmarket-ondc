@@ -58,6 +58,7 @@ import {
 } from "@/lib/ondc/audit";
 import { peekMessageId, commitMessageId } from "@/lib/ondc/idempotency";
 import { saveInitOrder } from "@/lib/ondc/store";
+import { reportInvalidPayments } from "@/lib/ondc/payment";
 
 // auth.ts (node:crypto) + config are `import "server-only"`, so this callback
 // must run on the Node runtime, like the rest of the app's API routes.
@@ -85,6 +86,7 @@ type OnInitContext = {
 // downstream confirm, and otherwise treat the order opaquely.
 type OnInitOrder = {
   quote?: unknown;
+  payments?: unknown;
   fulfillments?: unknown;
 };
 
@@ -209,12 +211,18 @@ function extractAndValidate(
 // on_init replaces the prior draft. A store write failure throws (OndcStoreError)
 // and the handler downgrades it to a NACK rather than silently dropping.
 async function persistOnInitOrder(data: ExtractedOnInit): Promise<void> {
+  reportInvalidPayments("on_init", data.order.payments, {
+    transactionId: data.transactionId,
+    messageId: data.messageId,
+    bppId: data.bppId,
+  });
   await saveInitOrder({
     transactionId: data.transactionId,
     messageId: data.messageId,
     bppId: data.bppId,
     bppUri: data.bppUri,
     order: data.order,
+    payments: data.order.payments,
     quote: data.quote,
     fulfillments: data.fulfillments,
   });

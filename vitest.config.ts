@@ -17,15 +17,13 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    // ONDC + logistics unit tests. The orphaned payment.test.ts imports a
-    // non-existent ./payment module (pre-existing); exclude it until that
-    // module lands so the suite is green.
+    // ONDC + logistics unit tests.
     include: [
       "src/lib/ondc/**/*.test.ts",
       "src/lib/logistics/**/*.test.ts",
       "src/lib/shop/**/*.test.ts",
       "src/proxy.test.ts",
     ],
-    exclude: ["src/lib/ondc/payment.test.ts", "node_modules/**"],
+    exclude: ["node_modules/**"],
   },
 });

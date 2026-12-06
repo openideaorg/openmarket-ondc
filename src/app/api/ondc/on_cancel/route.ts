@@ -60,6 +60,7 @@ import {
 } from "@/lib/ondc/audit";
 import { peekMessageId, commitMessageId } from "@/lib/ondc/idempotency";
 import { saveCancelUpdate } from "@/lib/ondc/store";
+import { reportInvalidPayments } from "@/lib/ondc/payment";
 import { sendBuyerEmail } from "@/lib/email/send";
 import { orderCancelledEmail } from "@/lib/email/templates";
 
@@ -92,6 +93,7 @@ type OnCancelOrder = {
   id?: unknown;
   state?: unknown;
   cancellation?: unknown;
+  payments?: unknown;
   fulfillments?: unknown;
 };
 
@@ -224,6 +226,11 @@ function extractAndValidate(
 // seller-cancel case). A store write failure throws (OndcStoreError) and the
 // handler downgrades it to a NACK rather than silently dropping.
 async function persistOnCancel(data: ExtractedOnCancel): Promise<void> {
+  reportInvalidPayments("on_cancel", data.order.payments, {
+    transactionId: data.transactionId,
+    messageId: data.messageId,
+    bppId: data.bppId,
+  });
   await saveCancelUpdate({
     transactionId: data.transactionId,
     messageId: data.messageId,
@@ -232,6 +239,7 @@ async function persistOnCancel(data: ExtractedOnCancel): Promise<void> {
     orderId: data.orderId,
     state: data.order.state,
     order: data.order,
+    payments: data.order.payments,
     cancellation: data.cancellation,
     fulfillments: data.fulfillments,
   });

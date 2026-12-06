@@ -61,6 +61,7 @@ import {
 } from "@/lib/ondc/audit";
 import { peekMessageId, commitMessageId } from "@/lib/ondc/idempotency";
 import { saveStatusUpdate } from "@/lib/ondc/store";
+import { reportInvalidPayments } from "@/lib/ondc/payment";
 import { sendBuyerEmail } from "@/lib/email/send";
 import { orderStatusEmail } from "@/lib/email/templates";
 
@@ -92,6 +93,7 @@ type OnStatusContext = {
 type OnStatusOrder = {
   id?: unknown;
   state?: unknown;
+  payments?: unknown;
   fulfillments?: unknown;
 };
 
@@ -219,6 +221,11 @@ function extractAndValidate(
 // progression. A store write failure throws (OndcStoreError) and the handler
 // downgrades it to a NACK rather than silently dropping.
 async function persistOnStatusOrder(data: ExtractedOnStatus): Promise<void> {
+  reportInvalidPayments("on_status", data.order.payments, {
+    transactionId: data.transactionId,
+    messageId: data.messageId,
+    bppId: data.bppId,
+  });
   await saveStatusUpdate({
     transactionId: data.transactionId,
     messageId: data.messageId,
@@ -227,6 +234,7 @@ async function persistOnStatusOrder(data: ExtractedOnStatus): Promise<void> {
     orderId: data.orderId,
     state: data.order.state,
     order: data.order,
+    payments: data.order.payments,
     fulfillments: data.fulfillments,
   });
   // Structured, no-secrets log — keeps the flow observable end-to-end in dev.
